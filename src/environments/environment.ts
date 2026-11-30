@@ -5,5 +5,5 @@ export const environment = {
     clientId: '<CLIENT_ID>',
     domain: '<DOMAIN>'
   },
-  apiUrl: 'http://localhost:8080/api'
+  apiUrl: 'https://rwfonmvq3d.execute-api.us-east-1.amazonaws.com/api'
 };

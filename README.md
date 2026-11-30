@@ -18,7 +18,7 @@ cognito: {
   clientId: '<CLIENT_ID>',
   domain: '<DOMAIN>'
 },
-apiUrl: 'http://localhost:8080/api'
+apiUrl: 'https://rwfonmvq3d.execute-api.us-east-1.amazonaws.com/api'
 ```
 
 `domain` es el prefijo del dominio hospedado de Cognito, sin `https://` ni `.auth.us-east-1.amazoncognito.com`. Registra `http://localhost:4200/` como URL de callback y de cierre de sesión en el cliente de Cognito. Para otro entorno, configura la URL de API y los valores del User Pool en el environment correspondiente.
