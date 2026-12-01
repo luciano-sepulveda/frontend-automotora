@@ -3,6 +3,8 @@ import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { combineLatest, map, Observable, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+export const AUTH_RETURN_URL_STORAGE_KEY = 'auth.returnUrl';
+
 export interface UserProfile {
   email: string;
   roles: string[];

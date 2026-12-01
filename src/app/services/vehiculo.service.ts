@@ -20,4 +20,8 @@ export class VehiculoService {
   update(id: number, vehicle: VehiculoRequest): Observable<Vehiculo> {
     return this.http.put<Vehiculo>(`${this.endpoint}/${id}`, vehicle);
   }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint}/${id}`);
+  }
 }

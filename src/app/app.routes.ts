@@ -14,16 +14,23 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home.component').then((module) => module.HomeComponent)
   },
   {
-    path: 'vehiculos',
-    title: 'Vehículos | Automotora',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/vehicles.component').then((module) => module.VehiclesComponent)
+    path: 'admin/mensajeria',
+    title: 'Administración de mensajería | Automotora',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin'] },
+    loadComponent: () => import('./pages/admin-mensajeria.component').then((module) => module.AdminMensajeriaComponent)
   },
   {
     path: 'vehiculos/admin',
     title: 'Administración de vehículos | Automotora',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['admin'] },
+    loadComponent: () => import('./pages/vehicles.component').then((module) => module.VehiclesComponent)
+  },
+  {
+    path: 'vehiculos',
+    title: 'Vehículos | Automotora',
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/vehicles.component').then((module) => module.VehiclesComponent)
   },
   {

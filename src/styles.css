@@ -24,6 +24,8 @@ a { color: inherit; text-decoration: none; }
 .topbar nav a { color: var(--muted); font-size: 14px; font-weight: 600; transition: color .2s; }
 .topbar nav a:hover, .topbar nav a.active { color: var(--blue); }
 .session-actions { margin-left: auto; }
+.session-email { display: inline-block; max-width: 220px; margin-right: 14px; overflow: hidden; color: var(--muted); font-size: 13px; font-weight: 600; text-overflow: ellipsis; vertical-align: middle; white-space: nowrap; }
+.session-email:hover { color: var(--blue); }
 .page-shell { width: min(1180px, 90vw); min-height: calc(100vh - 146px); margin: 0 auto; padding: 52px 0 80px; }
 .footer { padding: 25px 5vw; text-align: center; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); background: white; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700; transition: background .2s, transform .2s; }
@@ -62,9 +64,22 @@ h1, h2, p { margin-top: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
 label { display: grid; gap: 7px; color: #46545f; font-size: 12px; font-weight: 700; }
 input, select { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #dce2e6; border-radius: 7px; outline: none; background: white; color: var(--ink); font-size: 13px; }
+textarea { width: 100%; padding: 12px; border: 1px solid #dce2e6; border-radius: 7px; outline: none; background: white; color: var(--ink); font: 13px/1.5 monospace; resize: vertical; }
 input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(23, 105, 170, .1); }
+textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(23, 105, 170, .1); }
+.admin-tabs { display: flex; gap: 10px; margin: 0 0 20px; }
+.admin-tabs .active { border-color: var(--blue); background: var(--blue); color: white; }
+.admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.admin-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.inline-delete-form { display: flex; align-items: flex-end; gap: 12px; margin-top: 22px; }
+.inline-delete-form label { flex: 1; }
+.checkbox-field { display: flex; align-items: center; gap: 9px; }
+.checkbox-field input { width: auto; min-height: auto; }
+.alert-success { background: #e9f4ee; color: #397454; }
+pre { max-width: 100%; overflow: auto; padding: 14px; border-radius: 8px; background: #f7f9fa; color: var(--ink); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .toolbar { display: flex; align-items: flex-end; justify-content: space-between; margin: 20px 0 15px; }
 .search-field { width: min(350px, 100%); }
+.state-filter { width: 190px; }
 .result-count, .muted { color: var(--muted); font-size: 13px; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; background: white; }
 table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
@@ -73,6 +88,8 @@ td { padding: 16px 18px; border-top: 1px solid #edf0f2; color: #52616c; font-siz
 td strong { color: var(--ink); font-weight: 600; }
 .status { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #e9f4ee; color: #397454; font-size: 10px; font-weight: 700; }
 .text-button { padding: 5px 0; border: 0; background: none; color: var(--blue); cursor: pointer; font-size: 12px; font-weight: 700; }
+.text-button:disabled { cursor: not-allowed; opacity: .55; }
+.text-button-danger { margin-left: 12px; color: #a23832; }
 .loading, .empty-state { padding: 35px; text-align: center; color: var(--muted); font-size: 14px; }
 .spinner { display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 2px solid #d8e6ed; border-top-color: var(--blue); border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -97,7 +114,9 @@ td strong { color: var(--ink); font-weight: 600; }
   .hero h1 { font-size: 32px; }
   .hero-art { height: 220px; margin-top: 15px; transform: scale(.85); transform-origin: center top; }
   .feature-grid, .profile-grid { grid-template-columns: 1fr; }
+  .admin-grid { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr 1fr; }
+  .inline-delete-form { align-items: stretch; flex-direction: column; }
   .page-heading { align-items: start; flex-direction: column; }
 }
 @media (max-width: 460px) {

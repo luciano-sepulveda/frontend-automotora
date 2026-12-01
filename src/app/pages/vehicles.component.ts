@@ -17,7 +17,7 @@ import { VehiculoService } from '../services/vehiculo.service';
     <div *ngIf="error" class="alert alert-error" role="alert">{{ error }}</div>
     <section *ngIf="isAdmin && formOpen" class="form-card">
       <div class="form-heading"><h2>{{ editingId === null ? 'Agregar vehículo' : 'Editar vehículo' }}</h2>
-        <button class="text-button" type="button" (click)="closeForm()">Cancelar</button>
+        <button class="text-button" type="button" [disabled]="saving" (click)="closeForm()">Cancelar</button>
       </div>
       <form [formGroup]="vehicleForm" (ngSubmit)="saveVehicle()">
         <div class="form-grid">
@@ -41,6 +41,12 @@ import { VehiculoService } from '../services/vehiculo.service';
       <label class="search-field">Filtrar vehículos
         <input type="search" [value]="filter" (input)="filter = $any($event.target).value" placeholder="Patente, marca o modelo">
       </label>
+      <label class="state-filter">Estado
+        <select [value]="stateFilter" (change)="setStateFilter($event)">
+          <option value="">Todos</option>
+          <option *ngFor="let state of states" [value]="state">{{ state }}</option>
+        </select>
+      </label>
       <span class="result-count">{{ filteredVehicles.length }} resultados</span>
     </section>
 
@@ -55,7 +61,12 @@ import { VehiculoService } from '../services/vehiculo.service';
             <td>{{ vehicle.patente }}</td><td>{{ vehicle.anio }}</td><td>{{ vehicle.kilometraje | number }} km</td>
             <td>{{ vehicle.precio | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
             <td><span class="status">{{ vehicle.estado }}</span></td>
-            <td *ngIf="isAdmin"><button class="text-button" type="button" (click)="startEdit(vehicle)">Editar</button></td>
+            <td *ngIf="isAdmin">
+              <button class="text-button" type="button" [disabled]="saving || deletingId !== null" (click)="startEdit(vehicle)">Editar</button>
+              <button class="text-button text-button-danger" type="button" [disabled]="saving || deletingId !== null" (click)="deleteVehicle(vehicle)">
+                {{ deletingId === vehicle.id ? 'Eliminando…' : 'Eliminar' }}
+              </button>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -79,8 +90,10 @@ export class VehiclesComponent {
   });
   protected vehicles: Vehiculo[] = [];
   protected filter = '';
+  protected stateFilter: EstadoVehiculo | '' = '';
   protected loading = true;
   protected saving = false;
+  protected deletingId: number | null = null;
   protected error = '';
   protected formOpen = false;
   protected editingId: number | null = null;
@@ -93,8 +106,14 @@ export class VehiclesComponent {
   get filteredVehicles(): Vehiculo[] {
     const term = this.filter.trim().toLocaleLowerCase();
     return this.vehicles.filter((vehicle) =>
-      `${vehicle.patente} ${vehicle.marca} ${vehicle.modelo}`.toLocaleLowerCase().includes(term)
+      `${vehicle.patente} ${vehicle.marca} ${vehicle.modelo}`.toLocaleLowerCase().includes(term) &&
+      (!this.stateFilter || vehicle.estado === this.stateFilter)
     );
+  }
+
+  protected setStateFilter(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.stateFilter = this.states.find((state) => state === value) ?? '';
   }
 
   protected startCreate(): void {
@@ -125,7 +144,7 @@ export class VehiclesComponent {
   }
 
   protected saveVehicle(): void {
-    if (!this.isAdmin || this.vehicleForm.invalid || this.saving) {
+    if (!this.isAdmin || this.vehicleForm.invalid || this.saving || this.deletingId !== null) {
       return;
     }
 
@@ -145,6 +164,26 @@ export class VehiclesComponent {
       error: (error: unknown) => {
         this.saving = false;
         this.error = this.getErrorMessage(error, 'No se pudo guardar el vehículo.');
+      }
+    });
+  }
+
+  protected deleteVehicle(vehicle: Vehiculo): void {
+    if (!this.isAdmin || this.saving || this.deletingId !== null ||
+        !window.confirm(`¿Eliminar el vehículo ${vehicle.patente}? Esta acción no se puede deshacer.`)) {
+      return;
+    }
+
+    this.error = '';
+    this.deletingId = vehicle.id;
+    this.service.delete(vehicle.id).subscribe({
+      next: () => {
+        this.vehicles = this.vehicles.filter((item) => item.id !== vehicle.id);
+        this.deletingId = null;
+      },
+      error: (error: unknown) => {
+        this.deletingId = null;
+        this.error = this.getErrorMessage(error, `No se pudo eliminar el vehículo ${vehicle.patente}.`);
       }
     });
   }

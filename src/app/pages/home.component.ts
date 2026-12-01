@@ -15,7 +15,7 @@ import { AuthService } from '../services/auth.service';
         <div class="hero-actions">
           <a class="button button-primary" routerLink="/vehiculos">Explorar vehículos</a>
           <button *ngIf="!(auth.isAuthenticated$ | async)" class="button button-outline" (click)="auth.login()">
-            Ingresar con Cognito
+            Ingresar
           </button>
           <a *ngIf="auth.isAuthenticated$ | async" class="button button-outline" routerLink="/perfil">Mi perfil</a>
         </div>

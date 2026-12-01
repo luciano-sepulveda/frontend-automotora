@@ -16,4 +16,12 @@ export class VentaService {
   create(sale: VentaRequest): Observable<Venta> {
     return this.http.post<Venta>(this.endpoint, sale);
   }
+
+  update(id: number, sale: VentaRequest): Observable<Venta> {
+    return this.http.put<Venta>(`${this.endpoint}/${id}`, sale);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint}/${id}`);
+  }
 }

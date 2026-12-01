@@ -1,7 +1,8 @@
 import { AsyncPipe, NgIf } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from './services/auth.service';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, take } from 'rxjs';
+import { AUTH_RETURN_URL_STORAGE_KEY, AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -13,10 +14,12 @@ import { AuthService } from './services/auth.service';
       <nav aria-label="Navegación principal">
         <a routerLink="/vehiculos" routerLinkActive="active">Vehículos</a>
         <a routerLink="/ventas" routerLinkActive="active">Ventas</a>
-        <a routerLink="/perfil" routerLinkActive="active">Perfil</a>
+        <a routerLink="/perfil" routerLinkActive="active">Mi perfil</a>
+        <a *ngIf="isAdmin$ | async" routerLink="/admin/mensajeria" routerLinkActive="active">Mensajería</a>
       </nav>
       <div class="session-actions">
         <ng-container *ngIf="auth.isAuthenticated$ | async; else guest">
+          <a class="session-email" routerLink="/perfil">{{ (auth.profile$ | async)?.email }}</a>
           <button class="button button-outline" type="button" (click)="auth.logout()">Cerrar sesión</button>
         </ng-container>
         <ng-template #guest>
@@ -32,4 +35,16 @@ import { AuthService } from './services/auth.service';
 })
 export class AppComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly isAdmin$ = this.auth.hasAnyRole(['admin']);
+
+  constructor() {
+    const router = inject(Router);
+    this.auth.isAuthenticated$.pipe(filter(Boolean), take(1)).subscribe(() => {
+      const returnUrl = sessionStorage.getItem(AUTH_RETURN_URL_STORAGE_KEY);
+      sessionStorage.removeItem(AUTH_RETURN_URL_STORAGE_KEY);
+      if (returnUrl?.startsWith('/') && !returnUrl.startsWith('//')) {
+        void router.navigateByUrl(returnUrl);
+      }
+    });
+  }
 }
